@@ -1,0 +1,6 @@
+product,total_quantity,total_revenue,avg_price,order_count,report_date
+Laptop,6.0,5399.94,899.99,3,2023-10-27
+Monitor,4.0,1199.96,299.99,3,2023-10-27
+Headphones,10.0,499.9,49.99,2,2023-10-27
+Mouse,15.0,382.5,25.5,2,2023-10-27
+Keyboard,5.0,375.0,75.0,2,2023-10-27

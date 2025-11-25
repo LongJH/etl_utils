@@ -1,0 +1,61 @@
+# 销售数据处理 ETL Pipeline 配置文件
+
+name: "sales_data_pipeline"
+
+# 全局变量配置
+global:
+  run_date: "2023-10-27"
+  base_path: "example/data"
+
+# ETL步骤配置
+steps:
+  # Step 1: 数据清洗
+  - name: "clean_sales_data"
+    class: "steps.clean_data.CleanDataStep"
+    
+    inputs:
+      raw_sales:
+        type: "local-csv"
+        path: "{base_path}/input/raw_sales.csv"
+        validations:
+          - type: "not_empty"
+            level: "error"
+    
+    outputs:
+      clean_sales:
+        type: "local-parquet"
+        path: "{base_path}/output/clean_sales.parquet"
+        mode: "overwrite"
+        memory: true  # 保存到内存供下一步使用
+        validations:
+          - type: "not_empty"
+            level: "error"
+          - type: "no_nulls"
+            columns: ["order_id", "product", "quantity", "price"]
+            level: "error"
+
+  # Step 2: 数据聚合
+  - name: "aggregate_sales"
+    class: "steps.aggregate_sales.AggregateSalesStep"
+    
+    inputs:
+      clean_sales:
+        type: "local-parquet"
+        path: "{base_path}/output/clean_sales.parquet"
+        memory: true  # 优先从内存读取
+        validations:
+          - type: "not_empty"
+            level: "error"
+    
+    outputs:
+      sales_summary:
+        type: "local-csv"
+        path: "{base_path}/output/sales_summary_{run_date}.csv"
+        mode: "overwrite"
+        validations:
+          - type: "not_empty"
+            level: "error"
+          - type: "freshness"
+            field: "report_date"
+            threshold: "{run_date}"
+            level: "warning"
